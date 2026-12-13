@@ -1,0 +1,660 @@
+[
+    {
+        "id": "75e8e69f11098302",
+        "type": "tab",
+        "label": "Flujo 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "inj_boot_hide",
+        "type": "inject",
+        "z": "75e8e69f11098302",
+        "name": "Ocultar formulario al iniciar",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.2,
+        "topic": "",
+        "payload": "{\"group\":{\"hide\":[\"Escritorio_Adaptativo_Configuracion_Pomodoro\"]}}",
+        "payloadType": "json",
+        "x": 920,
+        "y": 440,
+        "wires": [
+            [
+                "ui_ctrl_form"
+            ]
+        ]
+    },
+    {
+        "id": "ui_ctrl_form",
+        "type": "ui_ui_control",
+        "z": "75e8e69f11098302",
+        "name": "Control Visibilidad Formulario",
+        "events": "all",
+        "x": 1240,
+        "y": 420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "sw_pomo_enable",
+        "type": "ui_switch",
+        "z": "75e8e69f11098302",
+        "name": "Activar Pomodoro",
+        "label": "Activar funcion Pomodoro",
+        "group": "grp_pomo_main",
+        "order": 1,
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "x": 950,
+        "y": 480,
+        "wires": [
+            [
+                "fn_toggle_pomo"
+            ]
+        ]
+    },
+    {
+        "id": "fn_toggle_pomo",
+        "type": "function",
+        "z": "75e8e69f11098302",
+        "name": "Mostrar/Ocultar Form y Apagar LEDs",
+        "func": "if (msg.payload === true) {\n    return [\n        { payload: { group: { show: [\"Escritorio_Adaptativo_Configuracion_Pomodoro\"] } } },\n        null\n    ];\n} else {\n    return [\n        { payload: { group: { hide: [\"Escritorio_Adaptativo_Configuracion_Pomodoro\"] } } },\n        { payload: { active: false } }\n    ];\n}",
+        "outputs": 2,
+        "x": 1210,
+        "y": 480,
+        "wires": [
+            [
+                "ui_ctrl_form"
+            ],
+            [
+                "mqtt_out_pomo"
+            ]
+        ]
+    },
+    {
+        "id": "txt_pomo_status",
+        "type": "ui_text",
+        "z": "75e8e69f11098302",
+        "group": "grp_pomo_main",
+        "order": 2,
+        "label": "Estado Semaforo",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 1550,
+        "y": 760,
+        "wires": []
+    },
+    {
+        "id": "txt_pot_live",
+        "type": "ui_text",
+        "z": "75e8e69f11098302",
+        "group": "grp_pomo_form",
+        "order": 1,
+        "label": "Valor Potenciometro (B10K)",
+        "format": "{{msg.payload}} (min / seg)",
+        "layout": "row-spread",
+        "x": 1570,
+        "y": 680,
+        "wires": []
+    },
+    {
+        "id": "dd_pot_target",
+        "type": "ui_dropdown",
+        "z": "75e8e69f11098302",
+        "name": "Destino Potenciometro",
+        "label": "Asignar potenciometro a:",
+        "tooltip": "",
+        "place": "",
+        "group": "grp_pomo_form",
+        "order": 2,
+        "width": "",
+        "height": "",
+        "passthru": true,
+        "multiple": false,
+        "options": [
+            {
+                "label": "Ninguno (solo teclado)",
+                "value": "none",
+                "type": "str"
+            },
+            {
+                "label": "Trabajo (Verde)",
+                "value": "work",
+                "type": "str"
+            },
+            {
+                "label": "Alerta (Amarillo)",
+                "value": "warn",
+                "type": "str"
+            },
+            {
+                "label": "Descanso (Rojo)",
+                "value": "rest",
+                "type": "str"
+            }
+        ],
+        "topic": "",
+        "topicType": "str",
+        "className": "",
+        "x": 960,
+        "y": 520,
+        "wires": [
+            [
+                "fn_set_target"
+            ]
+        ]
+    },
+    {
+        "id": "fn_set_target",
+        "type": "function",
+        "z": "75e8e69f11098302",
+        "name": "Guardar destino pot",
+        "func": "flow.set(\"potTarget\", msg.payload);\nreturn null;",
+        "outputs": 0,
+        "x": 1200,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "num_work",
+        "type": "ui_numeric",
+        "z": "75e8e69f11098302",
+        "name": "Tiempo Trabajo",
+        "label": "Tiempo de trabajo (LED Verde)",
+        "tooltip": "",
+        "group": "grp_pomo_form",
+        "order": 3,
+        "width": "",
+        "height": "",
+        "wrap": false,
+        "passthru": true,
+        "topic": "work",
+        "topicType": "str",
+        "format": "{{value}}",
+        "min": 1,
+        "max": 60,
+        "step": 1,
+        "className": "",
+        "x": 1240,
+        "y": 580,
+        "wires": [
+            [
+                "fn_collect_form"
+            ]
+        ]
+    },
+    {
+        "id": "num_warn",
+        "type": "ui_numeric",
+        "z": "75e8e69f11098302",
+        "name": "Tiempo Alerta",
+        "label": "Tiempo de alerta (LED Amarillo)",
+        "tooltip": "",
+        "group": "grp_pomo_form",
+        "order": 4,
+        "width": "",
+        "height": "",
+        "wrap": false,
+        "passthru": true,
+        "topic": "warn",
+        "topicType": "str",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 60,
+        "step": 1,
+        "className": "",
+        "x": 1240,
+        "y": 620,
+        "wires": [
+            [
+                "fn_collect_form"
+            ]
+        ]
+    },
+    {
+        "id": "num_rest",
+        "type": "ui_numeric",
+        "z": "75e8e69f11098302",
+        "name": "Tiempo Descanso",
+        "label": "Tiempo de descanso (LED Rojo)",
+        "tooltip": "",
+        "group": "grp_pomo_form",
+        "order": 5,
+        "width": "",
+        "height": "",
+        "wrap": false,
+        "passthru": true,
+        "topic": "rest",
+        "topicType": "str",
+        "format": "{{value}}",
+        "min": 1,
+        "max": 60,
+        "step": 1,
+        "className": "",
+        "x": 1250,
+        "y": 660,
+        "wires": [
+            [
+                "fn_collect_form"
+            ]
+        ]
+    },
+    {
+        "id": "sw_show_green",
+        "type": "ui_switch",
+        "z": "75e8e69f11098302",
+        "name": "Mostrar Verde",
+        "label": "Mostrar LED verde en trabajo",
+        "group": "grp_pomo_form",
+        "order": 6,
+        "topic": "showGreen",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "x": 1240,
+        "y": 700,
+        "wires": [
+            [
+                "fn_collect_form"
+            ]
+        ]
+    },
+    {
+        "id": "sw_demo_sec",
+        "type": "ui_switch",
+        "z": "75e8e69f11098302",
+        "name": "Modo Demo Segundos",
+        "label": "Modo Demo (usar segundos)",
+        "group": "grp_pomo_form",
+        "order": 7,
+        "topic": "demoSec",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "x": 1260,
+        "y": 740,
+        "wires": [
+            [
+                "fn_collect_form"
+            ]
+        ]
+    },
+    {
+        "id": "btn_apply_pomo",
+        "type": "ui_button",
+        "z": "75e8e69f11098302",
+        "name": "Iniciar Pomodoro",
+        "group": "grp_pomo_form",
+        "order": 8,
+        "label": "Iniciar / Aplicar Tiempos",
+        "topic": "submit",
+        "x": 1240,
+        "y": 780,
+        "wires": [
+            [
+                "fn_collect_form"
+            ]
+        ]
+    },
+    {
+        "id": "fn_collect_form",
+        "type": "function",
+        "z": "75e8e69f11098302",
+        "name": "Construir Config Pomodoro",
+        "func": "let cfg = flow.get(\"pomoCfg\") || { work: 25, warn: 5, rest: 5, showGreen: true, demoSec: false };\nif (msg.topic !== \"submit\") {\n    cfg[msg.topic] = msg.payload;\n    flow.set(\"pomoCfg\", cfg);\n    return null;\n}\nlet mult = cfg.demoSec ? 1 : 60;\nreturn {\n    payload: {\n        active: true,\n        workSec: cfg.work * mult,\n        warnSec: cfg.warn * mult,\n        restSec: cfg.rest * mult,\n        showGreen: cfg.showGreen\n    }\n};",
+        "outputs": 1,
+        "x": 1530,
+        "y": 600,
+        "wires": [
+            [
+                "mqtt_out_pomo"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_out_pomo",
+        "type": "mqtt out",
+        "z": "75e8e69f11098302",
+        "name": "Publicar Config Pomodoro",
+        "topic": "escritorio/pomodoro/config",
+        "qos": "0",
+        "retain": "false",
+        "broker": "broker_local",
+        "x": 1730,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "mqtt_in_state",
+        "type": "mqtt in",
+        "z": "75e8e69f11098302",
+        "name": "Telemetria ESP32",
+        "topic": "escritorio/estado",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "broker_local",
+        "inputs": 0,
+        "x": 940,
+        "y": 860,
+        "wires": [
+            [
+                "fn_parse_telem",
+                "ecce30ea1630bf1b"
+            ]
+        ]
+    },
+    {
+        "id": "fn_parse_telem",
+        "type": "function",
+        "z": "75e8e69f11098302",
+        "name": "Distribuir Telemetria y Pot",
+        "func": "let d = msg.payload;\nlet target = flow.get(\"potTarget\") || \"none\";\nlet lastPot = flow.get(\"lastPot\");\nlet outWork = null, outWarn = null, outRest = null;\n\nif (d.pot !== lastPot) {\n    flow.set(\"lastPot\", d.pot);\n    if (target === \"work\") outWork = { payload: d.pot, topic: \"work\" };\n    if (target === \"warn\") outWarn = { payload: d.pot, topic: \"warn\" };\n    if (target === \"rest\") outRest = { payload: d.pot, topic: \"rest\" };\n}\n\nconst fases = [\n    \"<span style='color:#94a3b8'>APAGADO</span>\",\n    \"<span style='color:#22c55e'>TRABAJO (Verde)</span>\",\n    \"<span style='color:#eab308'>ALERTA (Amarillo)</span>\",\n    \"<span style='color:#ef4444'>DESCANSO (Rojo)</span>\"\n];\nlet min = Math.floor(d.remSec / 60);\nlet seg = String(d.remSec % 60).padStart(2, '0');\nlet textoFase = fases[d.phase] + (d.pomoAct ? ` <b>${min}:${seg}</b>` : \"\");\n\nreturn [\n    { payload: d.adc },\n    { payload: d.pwm },\n    { payload: d.pot },\n    { payload: textoFase },\n    outWork,\n    outWarn,\n    outRest\n];",
+        "outputs": 7,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1210,
+        "y": 860,
+        "wires": [
+            [
+                "gauge_adc"
+            ],
+            [
+                "gauge_pwm"
+            ],
+            [
+                "txt_pot_live"
+            ],
+            [
+                "txt_pomo_status"
+            ],
+            [
+                "num_work"
+            ],
+            [
+                "num_warn"
+            ],
+            [
+                "num_rest"
+            ]
+        ]
+    },
+    {
+        "id": "gauge_adc",
+        "type": "ui_gauge",
+        "z": "75e8e69f11098302",
+        "name": "ADC Sensor",
+        "group": "grp_luz",
+        "order": 1,
+        "width": "",
+        "height": "",
+        "gtype": "gage",
+        "title": "Sensor KY-018 (ADC)",
+        "label": "4095 = oscuro",
+        "format": "",
+        "min": 0,
+        "max": 4095,
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#0027eb"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 1530,
+        "y": 820,
+        "wires": []
+    },
+    {
+        "id": "gauge_pwm",
+        "type": "ui_gauge",
+        "z": "75e8e69f11098302",
+        "name": "PWM LEDs",
+        "group": "grp_luz",
+        "order": 2,
+        "width": "",
+        "height": "",
+        "gtype": "gage",
+        "title": "Brillo LEDs (%)",
+        "label": "",
+        "format": "",
+        "min": 0,
+        "max": 100,
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 1530,
+        "y": 860,
+        "wires": []
+    },
+    {
+        "id": "sld_sp",
+        "type": "ui_slider",
+        "z": "75e8e69f11098302",
+        "name": "Setpoint ADC",
+        "label": "Luz Objetivo: {{value}}%",
+        "tooltip": "",
+        "group": "grp_luz",
+        "order": 3,
+        "width": "",
+        "height": "",
+        "passthru": true,
+        "outs": "all",
+        "topic": "",
+        "topicType": "str",
+        "min": "0",
+        "max": "100",
+        "step": "5",
+        "className": "",
+        "x": 950,
+        "y": 940,
+        "wires": [
+            [
+                "fn_sp_json"
+            ]
+        ]
+    },
+    {
+        "id": "fn_sp_json",
+        "type": "function",
+        "z": "75e8e69f11098302",
+        "name": "JSON Setpoint",
+        "func": "// 0% (izquierda) -> 4095 que son los LEDs apagados incluso en oscuridad total\n// 100% (derecha) -> 2400 para máxima iluminación en el escritorio\nlet sp = Math.round(4095 - (msg.payload / 100) * (4095 - 2400));\nreturn { payload: { setpoint: sp } };",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1180,
+        "y": 940,
+        "wires": [
+            [
+                "mqtt_out_luz"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_out_luz",
+        "type": "mqtt out",
+        "z": "75e8e69f11098302",
+        "name": "Publicar Setpoint",
+        "topic": "escritorio/luz/config",
+        "qos": "0",
+        "retain": "false",
+        "broker": "broker_local",
+        "x": 1430,
+        "y": 940,
+        "wires": []
+    },
+    {
+        "id": "2c1e6ea491e600f7",
+        "type": "ui_template",
+        "z": "75e8e69f11098302",
+        "group": "",
+        "name": "",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "format": "<style>\n    body.nr-dashboard-theme {\n        background-color: #0b1120 !important;\n        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;\n    }\n\n    body.nr-dashboard-theme md-toolbar {\n        background-color: #0f172a !important;\n        border-bottom: 1px solid #1e293b !important;\n        box-shadow: none !important;\n    }\n\n    body.nr-dashboard-theme ui-card-panel {\n        background-color: #162032 !important;\n        border: 1px solid #263449 !important;\n        border-radius: 14px !important;\n        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;\n    }\n\n    body.nr-dashboard-theme ui-card-panel p.nr-dashboard-cardtitle {\n        color: #38bdf8 !important;\n        font-weight: 600 !important;\n        letter-spacing: 0.4px !important;\n        border-bottom: 1px solid #263449 !important;\n        padding-bottom: 8px !important;\n    }\n\n    body.nr-dashboard-theme .nr-dashboard-button button {\n        border-radius: 8px !important;\n        font-weight: 600 !important;\n        letter-spacing: 0.5px !important;\n    }\n</style>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "global",
+        "className": "",
+        "x": 960,
+        "y": 600,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "cdb32b23793b3031",
+        "type": "ui_chart",
+        "z": "75e8e69f11098302",
+        "name": "",
+        "group": "grp_luz",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "label": "Respuesta temporal del ADC",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "2000",
+        "ymax": "4095",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 980,
+        "y": 680,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ecce30ea1630bf1b",
+        "type": "function",
+        "z": "75e8e69f11098302",
+        "name": "Series para gráfica PI",
+        "func": "// Se retorna un array anidado para emitir dos mensajes por una sola salida\nreturn [\n    [\n        { topic: \"Setpoint\", payload: msg.payload.sp },\n        { topic: \"ADC Medido\", payload: msg.payload.adc }\n    ]\n];",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1000,
+        "y": 760,
+        "wires": [
+            [
+                "cdb32b23793b3031"
+            ]
+        ]
+    },
+    {
+        "id": "grp_pomo_main",
+        "type": "ui_group",
+        "name": "Cronómetro para Pomodoro",
+        "tab": "tab_escritorio",
+        "order": 2,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "grp_pomo_form",
+        "type": "ui_group",
+        "name": "Configuracion para Pomodoro",
+        "tab": "tab_escritorio",
+        "order": 3,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "broker_local",
+        "type": "mqtt-broker",
+        "name": "Mosquitto Local",
+        "broker": "127.0.0.1",
+        "port": "1883",
+        "clientid": "NodeRED_Dashboard",
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true
+    },
+    {
+        "id": "grp_luz",
+        "type": "ui_group",
+        "name": "Iluminación",
+        "tab": "tab_escritorio",
+        "order": 1,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "tab_escritorio",
+        "type": "ui_tab",
+        "name": "Proyecto Final - Lampara Adaptable",
+        "icon": "dashboard",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "f20b565aa12b00c7",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]

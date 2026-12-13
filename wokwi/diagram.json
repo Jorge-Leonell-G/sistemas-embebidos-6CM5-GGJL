@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "author": "Grimaldo Guadarrama Jorge Leonell",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-photoresistor-sensor",
+      "id": "ldr1",
+      "top": -110,
+      "left": -260,
+      "attrs": { "lux": "120" }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot1",
+      "top": 60,
+      "left": -230,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_w1",
+      "top": -110,
+      "left": 190,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_w1",
+      "top": -135,
+      "left": 280,
+      "attrs": { "color": "white", "label": "Luz 1" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_w2",
+      "top": -55,
+      "left": 190,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_w2",
+      "top": -80,
+      "left": 280,
+      "attrs": { "color": "white", "label": "Luz 2" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_g",
+      "top": 15,
+      "left": 190,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_g",
+      "top": -10,
+      "left": 280,
+      "attrs": { "color": "green", "label": "Trabajo" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_y",
+      "top": 70,
+      "left": 190,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_y",
+      "top": 45,
+      "left": 280,
+      "attrs": { "color": "yellow", "label": "Alerta" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_r",
+      "top": 125,
+      "left": 190,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_r",
+      "top": 100,
+      "left": 280,
+      "attrs": { "color": "red", "label": "Descanso" }
+    }
+  ],
+  "connections": [
+    [ "ldr1:VCC", "esp:3V3", "red", [ "h20", "*", "h-20" ] ],
+    [ "ldr1:GND", "esp:GND.1", "black", [ "h30", "*", "h-30" ] ],
+    [ "ldr1:AO", "esp:34", "orange", [ "h40", "*", "h-20" ] ],
+    [ "pot1:VCC", "esp:3V3", "red", [ "v20", "h-55", "*", "h-20" ] ],
+    [ "pot1:GND", "esp:GND.1", "black", [ "v30", "h-45", "*", "h-30" ] ],
+    [ "pot1:SIG", "esp:35", "purple", [ "v10", "h75", "*", "h-20" ] ],
+    [ "esp:25", "r_w1:1", "cyan", [ "h-25", "v-140", "h185", "*" ] ],
+    [ "r_w1:2", "led_w1:A", "cyan", [] ],
+    [ "led_w1:C", "esp:GND.2", "black", [ "v15", "h40", "v90", "*" ] ],
+    [ "esp:25", "r_w2:1", "cyan", [ "h-25", "v-140", "h185", "*" ] ],
+    [ "r_w2:2", "led_w2:A", "cyan", [] ],
+    [ "led_w2:C", "esp:GND.2", "black", [ "v15", "h40", "v35", "*" ] ],
+    [ "esp:26", "r_g:1", "green", [ "h-35", "v-160", "h205", "*" ] ],
+    [ "r_g:2", "led_g:A", "green", [] ],
+    [ "led_g:C", "esp:GND.3", "black", [ "v15", "h50", "v45", "*" ] ],
+    [ "esp:27", "r_y:1", "gold", [ "h-45", "v-180", "h225", "*" ] ],
+    [ "r_y:2", "led_y:A", "gold", [] ],
+    [ "led_y:C", "esp:GND.3", "black", [ "v15", "h50", "v-10", "*" ] ],
+    [ "esp:14", "r_r:1", "red", [ "h-55", "v-200", "h245", "*" ] ],
+    [ "r_r:2", "led_r:A", "red", [] ],
+    [ "led_r:C", "esp:GND.3", "black", [ "v15", "h50", "v-65", "*" ] ]
+  ],
+  "dependencies": {}
+}
