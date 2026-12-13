@@ -1,5 +1,5 @@
 # Sistema embebido de iluminación adaptativa con controlador PI y Semáforo Pomodoro con ESP32
-
+## Escuela Superior de Cómputo - IPN
 Sistema embebido en lazo cerrado desarrollado sobre el microcontrolador **ESP32-WROOM-32D** con **FreeRTOS** para regular de forma autónoma la iluminancia sobre un área de trabajo de aproximadamente 21.6 x 27.9 cm e integrar un temporizador visual Pomodoro con supervisión IoT bidireccional mediante **MQTT** y **Node-RED**.
 
 ## Arquitectura y Características Principales
